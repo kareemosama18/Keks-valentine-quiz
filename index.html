@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Date Night Quiz 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body{
+    background: linear-gradient(135deg,#ff9a9e,#fecfef);
+    font-family:'Dancing Script',cursive;
+    overflow:hidden;
+    color:white;
+    height:100vh;
+}
+
+.container{
+    position:fixed;
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    font-family:'Pacifico',cursive;
+    font-size:clamp(2rem,6vw,3.5rem);
+    margin-bottom:30px;
+}
+
+.question{
+    font-size:clamp(1.5rem,5vw,2.2rem);
+    margin-bottom:30px;
+}
+
+.options{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+button{
+    font-family:'Dancing Script',cursive;
+    font-size:1.3rem;
+    padding:12px 25px;
+    border:none;
+    border-radius:40px;
+    cursor:pointer;
+    background:linear-gradient(45deg,#ff1493,#ff69b4);
+    color:white;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.08);
+}
+
+.feedback{
+    margin-top:20px;
+    font-size:1.5rem;
+    min-height:40px;
+}
+
+.shake{
+    animation:shake 0.4s;
+}
+
+@keyframes shake{
+    0%{transform:translateX(0);}
+    25%{transform:translateX(-10px);}
+    50%{transform:translateX(10px);}
+    75%{transform:translateX(-10px);}
+    100%{transform:translateX(0);}
+}
+
+.heart{
+    position:fixed;
+    font-size:20px;
+    animation:float 4s linear infinite;
+}
+
+@keyframes float{
+    0%{transform:translateY(100vh); opacity:0;}
+    10%{opacity:1;}
+    100%{transform:translateY(-10vh); opacity:0;}
+}
+
+/* Start Screen */
+.start-screen {
+    text-align: center;
+}
+
+.start-screen p {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+}
+
+.ticket {
+    font-size: 1.2rem;
+    margin-top: 40px;
+    background: #fff;
+    color: #333;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    width: 80%;
+    max-width: 350px;
+}
+
+.ticket p {
+    margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎶 Background Music (Initially paused) -->
+<audio id="bgMusic">
+    <source src="love.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Start Screen -->
+<div id="startScreen" class="start-screen">
+    <h1>Ready for Your Valentine's Day quiz? 💕</h1>
+    <p>Answer these questions, and you will get the ticket for our special valentine date 😘</p>
+    <button id="startBtn">Start Quiz 💖</button>
+</div>
+
+<div class="container" id="quizContainer" style="display:none;">
+    <h1>Valentine Date Night Quiz 💕</h1>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+
+// 🎶 Music plays after "Start Quiz" button is clicked
+const music = document.getElementById("bgMusic");
+let musicStarted = false;
+
+const startBtn = document.getElementById("startBtn");
+const startScreen = document.getElementById("startScreen");
+const quizContainer = document.getElementById("quizContainer");
+
+// Quiz questions
+const quiz = [
+{
+q:"What gift did I give you on our first Valentine together? 🎁",
+options:["Silver necklace","Promise ring","Tennis bracelet"],
+correct:2
+},
+{
+q:"What color did I wear on our first Valentine? 😌",
+options:["Pastel pink","Navy blue","Brown"],
+correct:0
+},
+{
+q:"In which episode of Friends did Monica & Chandler agree to homemade Valentine's gifts? 📺",
+options:["The One with the Prom Video","The One with Unagi","The One Where Everybody Finds Out"],
+correct:1
+},
+{
+q:"Who is the Roman god of love associated with Valentine's Day? 🏹",
+options:["Mars","Cupid","Apollo"],
+correct:1
+},
+{
+q:"In which country did Valentine’s Day originate? 🌍",
+options:["France","United States","Italy"],
+correct:2
+},
+{
+q:"Which flower is most popular on Valentine’s Day? 🌹",
+options:["Tulip","Red Rose","Lily"],
+correct:1
+},
+{
+q:"Which chocolate brand is famous for heart-shaped Valentine boxes? 🍫",
+options:["Cadbury","Ferrero","Hershey’s"],
+correct:2
+},
+{
+q:"Who released the valentine hit song 'Perfect' in 2017? 🎶",
+options:["Justin Bieber","Ed Sheeran","Shawn Mendes"],
+correct:1
+},
+{
+q:"What does 'Ti amo' mean in Italian? 🇮🇹",
+options:["Good night","I love you","Let's eat"],
+correct:1
+},
+{
+q:"Which Italian city is known as the 'City of Love'? ❤️",
+options:["Rome","Venice","Milan"],
+correct:1
+}
+];
+
+let current=0;
+
+function loadQuestion(){
+    const q=quiz[current];
+    document.getElementById("question").textContent=q.q;
+    const optionsDiv=document.getElementById("options");
+    optionsDiv.innerHTML="";
+    document.getElementById("feedback").textContent="";
+
+    q.options.forEach((opt,index)=>{
+        const btn=document.createElement("button");
+        btn.textContent=opt;
+        btn.onclick=()=>checkAnswer(index);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(index){
+    const feedback=document.getElementById("feedback");
+
+    if(index===quiz[current].correct){
+        feedback.textContent=`Correct, Maroomy! 💖✨`;
+        createHearts(15);
+        setTimeout(()=>{
+            current++;
+            if(current<quiz.length){
+                loadQuestion();
+            }else{
+                showFinal();
+            }
+        },1200);
+    }else{
+        feedback.textContent="Wrong answer 😤💔 Try again!";
+        feedback.classList.add("shake");
+        setTimeout(()=>feedback.classList.remove("shake"),400);
+    }
+}
+
+function showFinal(){
+    document.querySelector(".container").innerHTML=`
+    <h1>YOU DID IT My Queen 💖👑💖</h1>
+    <p style="font-size:1.8rem;margin-top:20px;">
+    Now wear the BEST outfit you have 👗✨<br><br>
+    Be ready at <strong>6:30 PM</strong> 😌<br><br>
+    Don’t forget your Polaroid 📸<br>
+    And prepare TikTok sounds 🎵🔥<br><br>
+    Cant wait to see you, my love 💕<br><br>
+    </p>
+    <div class="ticket">
+        <p><strong>Your Ticket for the Day:</strong></p>
+        <p>Ticket No: <strong>#V17022026</strong></p>
+        <p>Date: <strong>17th February 2026</strong></p>
+    </div>
+    `;
+    createHearts(50);
+}
+
+function createHearts(amount){
+    for(let i=0;i<amount;i++){
+        const heart=document.createElement("div");
+        heart.className="heart";
+        heart.textContent=["💖","💕","💗","💝"][Math.floor(Math.random()*4)];
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.fontSize=(Math.random()*20+15)+"px";
+        heart.style.animationDuration=(Math.random()*3+3)+"s";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),4000);
+    }
+}
+
+// Start quiz when button is clicked and play music
+startBtn.addEventListener('click', () => {
+    startScreen.style.display = "none";
+    quizContainer.style.display = "flex";
+    music.play(); // Start the music
+    loadQuestion();
+});
+
+</script>
+
+</body>
+</html>
